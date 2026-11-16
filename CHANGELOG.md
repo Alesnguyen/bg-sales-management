@@ -1,5 +1,14 @@
 # Lịch sử phiên bản
 
+## 0.18.2
+- **Sửa lỗi “Phản hồi lấy token không có trường access token” khi kết nối MISA.** Nguyên nhân khả dĩ nhất: BG gọi địa chỉ lấy từ file đặc tả (`developer.misa.vn/apis/amiscrm/v1`), địa chỉ này trả về một trang web (HTTP 200) chứ không phải API. Nay địa chỉ mặc định là địa chỉ API ghi trong tài liệu chính thức của MISA CRM (`https://amisapp.misa.vn/crm/gc/api/public/api/v2`; lấy token bằng `POST …/Account` với `client_id` = AppID và `client_secret` = Mã bảo mật; gọi dữ liệu với `Authorization` và `Clientid` = AppID).
+- **Thông báo lỗi nói rõ MISA đã trả lời gì**: mã HTTP, loại nội dung, các khóa JSON hoặc vài chữ đầu của trang trả về (đã che khóa/token). Lỗi chuyển hướng (sai địa chỉ) được phân biệt với lỗi mất mạng.
+- **Nút “Tự dò cách kết nối”**: thử lần lượt các địa chỉ chính thức của MISA × (có/không gửi API Key) × 3 cách gửi token (`Authorization: Bearer`, `Authorization` không có Bearer, `X-MISA-AccessToken`), cách nào đọc được danh sách đơn hàng thì ghi nhớ. Có bảng chi tiết từng lần thử (không chứa khóa bí mật). Mục **Nâng cao** cho chỉnh tay địa chỉ API (chỉ https và `*.misa.vn`), cách gửi token và việc gửi kèm API Key.
+- **“Kiểm tra kết nối” kiểm tra đủ cả hai bước**: lấy token và đọc thử 1 đơn hàng (trước đây chỉ lấy token).
+- Gõ thông tin mới nhưng chưa bấm “Lưu thông tin” rồi bấm “Kiểm tra kết nối”/“Tự dò”/“Xem cấu trúc phản hồi” thì BG tự lưu trước, không còn kiểm tra bằng giá trị cũ.
+- Thông báo trạng thái ở màn Kết nối không mất khi đồng bộ nền vẽ lại màn hình.
+- Đây là thay đổi ở phần lõi (`amis.js`, `main.js`, `preload.js`): **cần phát hành bộ cài**, không chỉ cập nhật giao diện. Kiểm thử: `node tests/amis-client.test.js` (MISA giả lập nhiều tình huống), `python3 tools/smoke_test_amis.py`.
+
 ## 0.18.1
 - **Nhập dữ liệu: hỗ trợ file dạng “mỗi năm một sheet, mỗi khách 2 dòng KH/DS”** (ví dụ file “Doanh_số_BG_Ngọc”: Sheet1 = 2026, Sheet2 = 2025; mỗi khách có một dòng KH là kế hoạch từng tháng và một dòng DS là doanh số thực từng tháng, tên khách ở ô gộp 2 dòng, dòng TỔNG ở cuối). BG đọc **cả 2 sheet** và gộp thành một danh sách khách theo đúng mẫu gốc:
   - Dòng DS năm 2025 → cột 2025 của từng tháng và DS thực 2025; dòng DS năm 2026 → cột 2026 của từng tháng, DS thực 2026 và doanh số từng quý; tổng dòng KH 2026 → Target 2026; mục tiêu từng quý 2026 = tổng dòng KH của các khách (tùy chọn, tắt được).

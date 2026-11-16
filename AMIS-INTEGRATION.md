@@ -12,9 +12,9 @@ Các mục này phụ thuộc phản hồi thật của MISA nên **chưa đư�
 | API-03/04 | Đơn trạng thái nào được tính | Đồng bộ một lần, rồi tích các trạng thái hợp lệ ở mục 3. Chưa tích thì chưa đơn nào được cộng. |
 | API-05 | Bộ lọc theo ngày sửa đổi | BG sắp xếp `orderBy=modified_date`, giảm dần và dừng khi qua mốc đã đồng bộ (lùi 1 giờ). Nếu MISA dùng tên khác, sửa ô “Sắp xếp khi đọc”. |
 | BG-03 | Doanh số Excel và AMIS có trùng nhau không | Đặt “Chỉ ghi nhận đơn từ ngày” = ngày bắt đầu dùng AMIS làm nguồn doanh số. Đơn trước ngày này không vào sổ. |
-| AUTH | Đường dẫn lấy token, tên header | Dùng `POST {base}/Account` với header `api-key` và body `client_id`, `client_secret`; gọi dữ liệu với `Authorization: Bearer`, `api-key`, `ClientId`. Nếu MISA khác, sửa trong `amis.js` (hàm `token`, `get`). Nút *Kiểm tra kết nối* cho biết ngay. |
+| AUTH | Địa chỉ API, cách lấy token, cách gửi token | Theo tài liệu MISA (helpcrm.misa.vn/kb/api và “Tài liệu Open API tích hợp MISA CRM”): địa chỉ `https://amisapp.misa.vn/crm/gc/api/public/api/v2`; lấy token `POST {địa chỉ}/Account` với `client_id` = AppID và `client_secret` = Mã bảo mật (tạo trong AMIS CRM → ⚙ Thiết lập → Kết nối\API); gọi dữ liệu `GET {địa chỉ}/SaleOrders` với `Authorization: Bearer <token>` và `Clientid: AppID`. Nếu thực tế khác, bấm **Tự dò cách kết nối** (xem bên dưới). |
 
-Địa chỉ gốc mặc định: `https://developer.misa.vn/apis/amiscrm/v1` (đổi trong `amis.js`, hằng `DEFAULT_BASE`; chỉ cho phép tên miền `developer.misa.vn`).
+Địa chỉ gốc mặc định: `https://amisapp.misa.vn/crm/gc/api/public/api/v2` (địa chỉ “APICrmUrl” trong tài liệu của MISA). Đổi được trong *Kết nối & cấu hình → Nâng cao*; chỉ chấp nhận https và tên miền `*.misa.vn`. Cấu hình lưu ở `amis-config.json` (không bí mật, không nằm trong sao lưu).
 
 ## Đơn Ký gửi và xác nhận tên kinh doanh (v0.17.0)
 
@@ -31,6 +31,12 @@ Các mục này phụ thuộc phản hồi thật của MISA nên **chưa đư�
 - Quét chỉ đọc tối đa 40 trang (~4.000 đơn) gần nhất; nếu tên của bạn không có trong đó, dùng *Thêm tên* để nhập tay.
 
 **Quy tắc ghi nhận hiện tại** của một đơn: đúng kinh doanh đã xác nhận **và** không Ký gửi **và** trạng thái được chọn **và** từ ngày bắt đầu ghi nhận **và** khách hàng đã được duyệt/ghép.
+
+## Khi “Kiểm tra kết nối” báo lỗi
+- Thông báo lỗi nêu rõ MISA đã trả lời gì: **mã HTTP, loại nội dung và vài chữ đầu** (không chứa khóa bí mật). Ví dụ “HTTP 200, text/html, nội dung bắt đầu: …” nghĩa là địa chỉ API đang trả về một **trang web** chứ không phải API.
+- Nút **Tự dò cách kết nối** thử lần lượt các địa chỉ chính thức của MISA (chỉ `*.misa.vn`) × (có/không gửi kèm API Key) × 3 cách gửi token (`Authorization: Bearer`, `Authorization` không có Bearer, `X-MISA-AccessToken`); cách nào đọc được danh sách đơn hàng thì được ghi nhớ. Bảng “Chi tiết các lần thử” hiện kết quả từng lần để gửi cho người hỗ trợ khi chưa thành công.
+- Gõ thông tin mới rồi bấm “Kiểm tra kết nối”/“Tự dò” mà chưa bấm “Lưu thông tin” thì BG tự lưu trước, không còn kiểm tra bằng giá trị cũ.
+- Client ID (AppID) và Client Secret (Mã bảo mật) là của **AMIS CRM** (quản trị viên tạo ở ⚙ → Kết nối\API). API Key `crm_…` lấy ở cổng MISA Developer; có hay không cần gửi kèm tùy từng địa chỉ, nên BG để “Tự dò” quyết định.
 
 ## Luồng xử lý
 1. Tiến trình chính (`amis.js`) lấy token, đọc SaleOrders theo trang, chuẩn hóa đơn theo bảng ánh xạ, trả về giao diện.

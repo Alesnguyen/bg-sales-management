@@ -29,12 +29,16 @@ INIT=r"""
   {oid:'O8',sale_order_no:'SO-8',aid:'A1',acode:'KH001',account_name:'KIA  bắc ninh.',own:'Trần Phú Tâm',kg:false,odate:'2026-06-02',mdate:'2026-06-02 10:00:00',status:'Hoàn thành',amt:111000000},
   {oid:'O9',sale_order_no:'SO-9',aid:'A1',acode:'KH001',account_name:'KIA  bắc ninh.',own:'Nguyễn Năng Nghĩa',kg:true,odate:'2026-06-01',mdate:'2026-06-01 10:00:00',status:'Hoàn thành',amt:222000000},
   {oid:'O10',sale_order_no:'SO-10',aid:'A7',acode:'KH007',account_name:'Khách của Dương Quang Linh',own:'Dương Quang Linh',kg:false,odate:'2026-06-03',mdate:'2026-06-03 10:00:00',status:'Hoàn thành',amt:333000000}];
- window.__calls=0;
+ window.__calls=0;window.__cfg={base:'https://developer.misa.vn/apis/amiscrm/v1',header:'bearer',sendKey:false};
  window.bgsm={check:async()=>({s:'dev'}),install:async()=>{},last:async()=>null,onUpdate:()=>{},amis:{
-  status:async()=>({ok:true,encryption:true,complete:true,saved:{apiKey:true,clientId:true,clientSecret:true},hint:{apiKey:'••••1234',clientId:'••••5678'}}),
-  saveSecrets:async()=>({ok:true,encryption:true,complete:true,saved:{apiKey:true,clientId:true,clientSecret:true},hint:{apiKey:'••••1234',clientId:'••••5678'}}),
+  status:async()=>({ok:true,encryption:true,complete:true,saved:{apiKey:true,clientId:true,clientSecret:true},hint:{apiKey:'••••1234',clientId:'••••5678'},config:window.__cfg,bases:[{id:'crm',url:'https://amisapp.misa.vn/crm/gc/api/public/api/v2',label:'AMIS CRM'},{id:'dev',url:'https://developer.misa.vn/apis/amiscrm/v1',label:'MISA Developer'}],headers:['bearer','raw','misa']}),
+  setConfig:async(o)=>{window.__setcfg=o;if(!/^https:\/\/[a-z.]*misa\.vn/.test(o.base))return{ok:false,code:'ERROR',message:'Tên miền AMIS không nằm trong danh sách cho phép (chỉ *.misa.vn).'};window.__cfg={base:o.base,header:o.header,sendKey:o.sendKey};return{ok:true,encryption:true,complete:true,saved:{apiKey:true,clientId:true,clientSecret:true},hint:{},config:window.__cfg,bases:[],headers:['bearer','raw','misa']}},
+  autoDetect:async()=>{window.__detects=(window.__detects||0)+1;const att=[{where:'amisapp.misa.vn/crm/gc/api/public/api/v2',step:'lấy token',sendKey:false,ok:false,note:'Phản hồi lấy token không có access token (HTTP 200, text/html, nội dung bắt đầu: “Đăng nhập cổng nhà phát triển”)'},{where:'crmconnect.misa.vn/api/v2',step:'lấy token',sendKey:false,ok:true,note:'lấy được token'},{where:'crmconnect.misa.vn/api/v2',step:'đọc đơn hàng',header:'bearer',sendKey:false,ok:true,note:'đọc được danh sách đơn hàng'}];
+    if(window.__detectFail)return{ok:false,code:'AUTODETECT',message:'Đã thử 6 cách nhưng chưa cách nào lấy được danh sách đơn hàng. Xem chi tiết từng lần thử bên dưới.',attempts:att.map(a=>({...a,ok:false,note:'HTTP 401, application/json, JSON có các khóa: message'}))};
+    window.__cfg={base:'https://crmconnect.misa.vn/api/v2',header:'bearer',sendKey:false};return{ok:true,attempts:att,config:window.__cfg}},
+  saveSecrets:async(o)=>(window.__saved=o,{ok:true,encryption:true,complete:true,saved:{apiKey:true,clientId:true,clientSecret:true},hint:{apiKey:'••••1234',clientId:'••••5678'}}),
   clearSecrets:async()=>({ok:true,encryption:true,complete:false,saved:{},hint:{}}),
-  test:async()=>({ok:true}),
+  test:async()=>window.__testFail?({ok:false,code:'BAD_RESPONSE',message:'Phản hồi lấy token không có access token (HTTP 200, text/html, nội dung bắt đầu: “Đăng nhập cổng nhà phát triển”).'}):({ok:true,detail:'Lấy token thành công và đọc được danh sách đơn hàng.'}),
   probe:async()=>({ok:true,listPath:'data',count:3,total:7,fields:Object.keys(window.__raw[0]).map(k=>({path:k,type:'string',sample:String(window.__raw[0][k])}))}),
   fetchOrders:async(o)=>{window.__calls++;window.__lastArgs=o;if(window.__fail)return{ok:false,code:window.__fail,message:'Không kết nối được tới MISA. Hãy kiểm tra mạng.'};
    const orders=[],st={};let mx=null;for(const r of window.__raw){const n=AmisCore.normalizeOrder(r,o.map);if(n.ok){orders.push(n.order);st[n.order.status]=1;if(n.order.modified&&(mx==null||n.order.modified>mx))mx=n.order.modified}}
@@ -42,6 +46,7 @@ INIT=r"""
    return{ok:true,orders,pages:1,raw:window.__raw.length,invalid:[],statuses:st,owners:ow,consigns:cg,maxModified:mx,stoppedEarly:false,hitMax:false}}}};
 })();
 """
+txt_conn=lambda pg:pg.inner_text('#am-body')
 with sync_playwright() as p:
     b=p.chromium.launch();ctx=b.new_context(viewport={"width":1440,"height":900},accept_downloads=True);ctx.add_init_script(INIT);pg=ctx.new_page();errs=[]
     pg.on("pageerror",lambda e:errs.append(str(e)));pg.on("dialog",lambda d:d.accept())
@@ -60,7 +65,23 @@ with sync_playwright() as p:
     pg.click("[data-amtab=conn]");pg.wait_for_selector("#am_m_amount")
     ok(pg.input_value("#am_m_orderNo")=="sale_order_no" and pg.input_value("#am_m_accountName")=="account_name" and pg.input_value("#am_m_amount")=="","chỉ điền sẵn trường đã thấy trong tài liệu (sale_order_no, account_name); không đoán các trường còn lại")
     ok("Còn thiếu" in pg.inner_text("#am-cfgmsg"),"hiện danh sách điều kiện còn thiếu")
-    pg.click("[data-amconn=test]");pg.wait_for_function("document.querySelector('#am-connmsg').textContent.includes('thành công')")
+    # --- Kết nối: thông báo lỗi rõ ràng, Tự dò, chỉnh tay ---
+    ok(pg.is_visible("[data-amconn=detect]") and pg.locator("#am_base").count()==1,"có nút ‘Tự dò cách kết nối’ và mục nâng cao (địa chỉ API, cách gửi token)")
+    pg.fill("#am_apiKey","KEY-MOI-GO-VAO");pg.fill("#am_clientId","APPID-MOI");pg.evaluate("window.__saved=null;window.__testFail=true");pg.click("[data-amconn=test]");pg.wait_for_function("window.__saved!==null")
+    ok(pg.evaluate("window.__saved.apiKey")=="KEY-MOI-GO-VAO" and pg.evaluate("window.__saved.clientId")=="APPID-MOI" and pg.input_value("#am_apiKey")=="","gõ thông tin mới rồi bấm ‘Kiểm tra kết nối’ (chưa bấm Lưu): BG tự lưu trước khi kiểm tra")
+    pg.evaluate("window.__testFail=true");pg.click("[data-amconn=test]");pg.wait_for_function("document.querySelector('#am-connmsg').textContent.includes('access token')")
+    t=pg.inner_text("#am-connmsg");ok("HTTP 200" in t and "text/html" in t and "Tự dò" in t,"lỗi nói rõ nguyên nhân (HTTP 200, text/html) và gợi ý ‘Tự dò’: "+t[:90])
+    pg.evaluate("window.__detectFail=true");pg.click("[data-amconn=detect]");pg.wait_for_function("document.querySelector('#am-connmsg').textContent.includes('chưa cách nào')");pg.wait_for_timeout(200)
+    ok(pg.locator("#am-detect details[open]").count()==1 and pg.locator("#am-detect tbody tr").count()==3,"tự dò thất bại: báo rõ và mở sẵn chi tiết 3 lần thử")
+    pg.evaluate("window.__detectFail=false");pg.click("[data-amconn=detect]");pg.wait_for_function("document.querySelector('#am-connmsg').textContent.includes('Đã tìm được cách kết nối')");pg.wait_for_timeout(200)
+    ok("crmconnect.misa.vn" in txt_conn(pg) and pg.input_value("#am_base")=="https://crmconnect.misa.vn/api/v2","tự dò thành công: hiện địa chỉ tìm được và ghi nhớ vào ô nâng cao")
+    if shots: pg.screenshot(path=str(shots/"amis-detect.png"),full_page=True)
+    pg.click("details:has(#am_base) > summary");pg.wait_for_selector("#am_base",state="visible")
+    pg.fill("#am_base","https://evil.example.com/x");pg.select_option("#am_hdr","raw");pg.check("#am_sendkey");pg.click("[data-amconn=setcfg]");pg.wait_for_function("document.querySelector('#am-connmsg').textContent.includes('✗')")
+    ok("misa.vn" in pg.inner_text("#am-connmsg"),"địa chỉ ngoài *.misa.vn bị từ chối: "+pg.inner_text("#am-connmsg")[:70])
+    pg.fill("#am_base","https://amisapp.misa.vn/crm/gc/api/public/api/v2");pg.select_option("#am_hdr","raw");pg.check("#am_sendkey");pg.click("[data-amconn=setcfg]");pg.wait_for_function("document.querySelector('#am-connmsg').textContent.includes('Đã lưu cách kết nối')")
+    ok(pg.evaluate("window.__setcfg.header")=="raw" and pg.evaluate("window.__setcfg.sendKey")==True,"lưu cách kết nối thủ công (Authorization không có Bearer, gửi API Key)")
+    pg.evaluate("window.__testFail=false");pg.click("[data-amconn=test]");pg.wait_for_function("document.querySelector('#am-connmsg').textContent.includes('thành công')")
     pg.click("[data-amconn=probe]");pg.wait_for_selector("#am-body table code")
     ok(pg.locator("#am-body table code").count()>=8,"xem cấu trúc phản hồi: liệt kê trường mẫu")
     for k,v in dict(orderId="oid",accountId="aid",accountCode="acode",orderDate="odate",modified="mdate",status="status",amount="amt",owner="own",consign="kg").items(): pg.fill("#am_m_"+k,v)

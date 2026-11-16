@@ -185,7 +185,7 @@ function amDrawConn(root) {
   const stNames = [...new Set([...Object.keys(sy.statuses || {}), ...c.eligible])].sort((a, b) => a.localeCompare(b, "vi"));
   root.innerHTML = (AMX ? "" : '<div class="notice" style="margin-bottom:12px"><strong>Kết nối AMIS chỉ hoạt động trong bản cài Windows.</strong> Bạn vẫn xem được dữ liệu đã đồng bộ.</div>')
     + `<div class="card"><h3 class="ch">1. Thông tin đăng nhập MISA</h3><p class="small muted" style="margin:0 0 6px">Lưu mã hóa bằng Windows trên máy này, không nằm trong tệp sao lưu và không hiện lại sau khi lưu. Để trống ô nào thì giữ nguyên giá trị đã lưu. ${sec && !sec.encryption ? '<strong style="color:var(--danger)">Máy này không hỗ trợ mã hóa nên không lưu được khóa.</strong>' : ""}</p>`
-    + `<div class="fgrid">${sv("apiKey", "API Key")}${sv("clientId", "Client ID (AppID)")}${sv("clientSecret", "Client Secret")}</div><div class="toolbar" style="margin-top:12px"><button type="button" class="btn primary" data-amconn="save"${AMX ? "" : " disabled"}>Lưu thông tin</button><button type="button" class="btn" data-amconn="test"${AMX ? "" : " disabled"}>Kiểm tra kết nối</button><button type="button" class="btn" data-amconn="clear" style="color:var(--danger)"${AMX ? "" : " disabled"}>Xóa thông tin đã lưu</button><span class="small muted" id="am-connmsg" aria-live="polite"></span></div></div>`
+    + `<div class="fgrid">${sv("apiKey", "API Key")}${sv("clientId", "Client ID (AppID)")}${sv("clientSecret", "Client Secret")}</div><div class="toolbar" style="margin-top:12px"><button type="button" class="btn primary" data-amconn="save"${AMX ? "" : " disabled"}>Lưu thông tin</button><button type="button" class="btn" data-amconn="test"${AMX ? "" : " disabled"}>Kiểm tra kết nối</button><button type="button" class="btn" data-amconn="detect"${AMX ? "" : " disabled"}>Tự dò cách kết nối</button><button type="button" class="btn" data-amconn="clear" style="color:var(--danger)"${AMX ? "" : " disabled"}>Xóa thông tin đã lưu</button></div><div class="small" id="am-connmsg" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere"></div><div id="am-detect">${amDetectHtml()}</div>${amAdvConn(sec)}</div>`
     + `<div class="card section-gap"><h3 class="ch">2. Cấu trúc dữ liệu đơn hàng của MISA</h3><p class="small muted" style="margin:0 0 8px">Tên trường JSON do MISA quy định và chưa được tự đoán. Bấm nút bên dưới để đọc 3 đơn mẫu từ AMIS, rồi chọn trường tương ứng ở bước 3.</p><div class="toolbar" style="margin:0"><button type="button" class="btn" data-amconn="probe"${AMX ? "" : " disabled"}>Xem cấu trúc phản hồi SaleOrders</button></div>`
     + (fl.length ? `<div class="table-wrap" style="margin-top:10px;max-height:260px"><table class="stbl"><thead><tr><th style="text-align:left">Trường</th><th style="text-align:left">Kiểu</th><th style="text-align:left">Giá trị mẫu (đơn mới nhất)</th></tr></thead><tbody>${fl.map(x => `<tr><td style="text-align:left"><code>${esc(x.path)}</code></td><td style="text-align:left">${esc(x.type)}</td><td style="text-align:left">${esc(x.sample)}</td></tr>`).join("")}</tbody></table></div>` : "") + `</div>`
     + `<div class="card section-gap"><h3 class="ch">3. Ánh xạ trường và quy tắc ghi nhận</h3><datalist id="am_fl">${fl.map(x => `<option value="${esc(x.path)}">${esc(x.sample)}</option>`).join("")}</datalist><div class="fgrid">${AMC.MAP_KEYS.map(mp).join("")}</div>`
@@ -194,7 +194,7 @@ function amDrawConn(root) {
     + `<div class="fgrid" style="margin-top:12px"><div><label class="flabel" for="am_cut">Chỉ ghi nhận đơn từ ngày *</label><input id="am_cut" type="date" value="${esc(c.cutover)}"><div class="tiny muted">Tránh cộng trùng với doanh số đã nhập từ Excel trước đó.</div></div><div><label class="flabel" for="am_int">Tự đồng bộ mỗi</label><select id="am_int">${[5, 10, 15, 30, 60].map(m => `<option value="${m}"${+c.interval === m ? " selected" : ""}>${m} phút (khi BG đang mở)</option>`).join("")}</select></div><div><label class="flabel" for="am_ob">Sắp xếp khi đọc (orderBy)</label><input id="am_ob" value="${esc(c.orderBy)}" autocomplete="off"></div></div>`
     + `<div class="toolbar" style="margin-top:8px"><label class="chk"><input type="checkbox" id="am_auto"${c.autoLink ? " checked" : ""}> Tự ghép khi tên công ty trùng chính xác và chỉ có một khách hàng BG</label><label class="chk"><input type="checkbox" id="am_en"${c.enabled ? " checked" : ""}> Bật đồng bộ tự động</label></div>`
     + `<div class="toolbar" style="margin-top:12px"><button type="button" class="btn primary" data-amconn="cfg">Lưu cấu hình</button><button type="button" class="btn" data-amconn="full"${AMX ? "" : " disabled"}>Đồng bộ lại toàn bộ</button></div><div id="am-cfgmsg" class="small" style="margin-top:8px"></div></div>`;
-  amCfgHint();
+  amCfgHint(); if (S.am.connMsg) { const e = $("#am-connmsg"); if (e) e.textContent = S.am.connMsg; }
 }
 
 /* Xác nhận tên kinh doanh + giá trị nghĩa là Ký gửi. Khóa API MISA cấp cho cả ứng dụng/công ty nên có thể đọc được đơn của nhiều người:
@@ -216,8 +216,22 @@ function amOwnerBlock(c, sy) {
     + `<div class="toolbar" style="margin:8px 0 0"><input id="am_cgx" placeholder="Thêm giá trị Ký gửi (vd: true)" autocomplete="off" style="min-width:300px"><button type="button" class="btn" data-amconn="addcg">Thêm giá trị</button></div>`
     + `<p class="tiny muted" style="margin:6px 0 0">Kinh doanh tick “Ký gửi” trên AMIS thì BG chưa cộng doanh số. Khi bỏ tick, lần đồng bộ sau BG tự cộng. Đơn có giá trị Ký gửi để trống được xem là không ký gửi.</p>`;
 }
+const HDR_LBL = { bearer: "Authorization: Bearer <token> (theo hướng dẫn MISA)", raw: "Authorization: <token> (không có chữ Bearer)", misa: "X-MISA-AccessToken: <token>" };
+/* Kết quả “Tự dò”: từng lần thử (không chứa khóa bí mật) để người dùng và người hỗ trợ thấy MISA trả lời thế nào */
+function amDetectHtml() {
+  const d = S.am.detect; if (!d || !d.attempts) return "";
+  return `<details class="how" style="margin-top:8px"${d.ok ? "" : " open"}><summary>Chi tiết ${d.attempts.length} lần thử${d.ok ? " (đã tìm được cách kết nối)" : " (chưa thành công)"}</summary><div class="table-wrap" style="margin-top:6px;max-height:260px"><table class="stbl"><thead><tr><th style="text-align:left">Địa chỉ</th><th style="text-align:left">Bước</th><th style="text-align:left">Cách gửi</th><th style="text-align:left">Kết quả</th></tr></thead><tbody>${d.attempts.map(x => `<tr><td style="text-align:left">${esc(x.where)}</td><td style="text-align:left">${esc(x.step)}</td><td style="text-align:left">${x.header ? esc(HDR_LBL[x.header] || x.header) : "—"}${x.sendKey ? " + API Key" : ""}</td><td style="text-align:left;white-space:normal;color:${x.ok ? "var(--success)" : "inherit"}">${x.ok ? "✓ " : "✗ "}${esc(x.note)}</td></tr>`).join("")}</tbody></table></div></details>`;
+}
+/* Chỉnh tay (khi biết chắc): địa chỉ API, cách gửi token, có gửi kèm API Key hay không. Chỉ nhận https và *.misa.vn. */
+function amAdvConn(sec) {
+  const c = sec && sec.config; if (!c) return "";
+  const bases = (sec.bases || []).map(b => `<option value="${esc(b.url)}">${esc(b.label)}</option>`).join("");
+  return `<details class="how" style="margin-top:10px"><summary>Nâng cao: địa chỉ API và cách gửi token (đang dùng: ${esc(c.base)})</summary><div class="fgrid" style="margin-top:8px"><div class="span2"><label class="flabel" for="am_base">Địa chỉ API (chỉ https và *.misa.vn)</label><input id="am_base" list="am_basel" autocomplete="off" spellcheck="false" value="${esc(c.base)}"><datalist id="am_basel">${bases}</datalist></div>`
+    + `<div><label class="flabel" for="am_hdr">Cách gửi token khi đọc dữ liệu</label><select id="am_hdr">${Object.entries(HDR_LBL).map(([k, v]) => `<option value="${k}"${c.header === k ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></div></div>`
+    + `<div class="toolbar" style="margin-top:8px"><label class="chk"><input type="checkbox" id="am_sendkey"${c.sendKey ? " checked" : ""}> Gửi kèm API Key (header api-key) khi gọi MISA</label><button type="button" class="btn" data-amconn="setcfg"${AMX ? "" : " disabled"}>Lưu cách kết nối</button></div></details>`;
+}
 function amCfgHint() { const el = $("#am-cfgmsg"); if (!el) return; const p = AMC.cfgProblems(amDraftCfg()), w = AMC.cfgWarnings(amDraftCfg()); el.innerHTML = p.length ? `<div class="notice"><strong>Còn thiếu:</strong><ul style="margin:6px 0 0 18px;padding:0">${p.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : '<span style="color:var(--success)">✓ Cấu hình đủ để đồng bộ.</span>'; if (w.length) el.innerHTML += `<div class="small" style="margin-top:6px;color:var(--warning)">${w.map(x => "⚠ " + esc(x)).join("<br>")}</div>`; }
-const amMsg = t => { const e = $("#am-connmsg"); if (e) e.textContent = t || ""; };
+const amMsg = t => { S.am.connMsg = t || ""; const e = $("#am-connmsg"); if (e) e.textContent = S.am.connMsg; };   // nhớ lại để không mất khi đồng bộ nền vẽ lại màn hình
 async function amSecStatus() { if (!AMX) return; try { const r = await AMX.status(); if (r && r.ok !== false) S.am.sec = r; } catch (_) { /* bỏ qua */ } }
 function amReadCfg() {
   const map = {}; AMC.MAP_KEYS.forEach(k => { map[k] = ($("#am_m_" + k).value || "").trim(); });
@@ -225,7 +239,15 @@ function amReadCfg() {
   return { ...prev, map, eligible: el.length ? el.filter(x => x.checked).map(x => x.dataset.amelig) : prev.eligible,
     owners: ow.length ? ow.filter(x => x.checked).map(x => x.dataset.amown) : prev.owners, consignValues: cg.length ? cg.filter(x => x.checked).map(x => x.dataset.amcg) : prev.consignValues, cutover: $("#am_cut").value || prev.cutover, interval: +$("#am_int").value || 5, orderBy: ($("#am_ob").value || "modified_date").trim(), autoLink: $("#am_auto").checked, enabled: $("#am_en").checked };
 }
+/* Nếu người dùng đã gõ thông tin mới vào các ô nhưng chưa bấm “Lưu thông tin” thì tự lưu trước khi kiểm tra/dò/đọc cấu trúc, để không bao giờ kiểm tra bằng giá trị cũ */
+async function amFlushSecrets() {
+  const o = {}; ["apiKey", "clientId", "clientSecret"].forEach(k => { const v = (($("#am_" + k) || {}).value || "").trim(); if (v) o[k] = v; });
+  if (!Object.keys(o).length) return true;
+  const r = await AMX.saveSecrets(o); if (!r.ok) { amMsg("✗ " + r.message); return false; }
+  Object.keys(o).forEach(k => { const e = $("#am_" + k); if (e) { e.value = ""; e.placeholder = "Đã lưu"; } }); S.am.sec = r; return true;
+}
 async function amConnClick(act) {
+  if (["test", "detect", "probe"].includes(act) && !(await amFlushSecrets())) return;
   if (act === "save") {
     const o = {}; ["apiKey", "clientId", "clientSecret"].forEach(k => { o[k] = $("#am_" + k).value.trim(); });
     if (!o.apiKey && !o.clientId && !o.clientSecret) { amMsg("Hãy nhập ít nhất một thông tin cần lưu."); return; }
@@ -236,7 +258,22 @@ async function amConnClick(act) {
     if (!await askConfirm("Xóa API Key, Client ID và Client Secret đã lưu trên máy này? Dữ liệu đã đồng bộ vẫn được giữ.", { ok: "Xóa", danger: true, title: "Xóa thông tin đăng nhập" })) return;
     const r = await AMX.clearSecrets(); if (r.ok) { S.am.sec = r; amDraw(true); amMsg("Đã xóa."); }
   } else if (act === "test") {
-    amMsg("Đang kiểm tra…"); const r = await AMX.test(); amMsg(r.ok ? "✓ Kết nối thành công, lấy được token." : "✗ " + r.message);
+    amMsg("Đang kiểm tra (lấy token rồi đọc thử 1 đơn hàng)…"); const r = await AMX.test();
+    amMsg(r.ok ? "✓ " + (r.detail || "Kết nối thành công.") : "✗ " + r.message + (/^(BAD_RESPONSE|HTTP|REDIRECT)$/.test(r.code) ? " → Bấm “Tự dò cách kết nối” để BG thử các địa chỉ và cách gọi khác." : ""));
+  } else if (act === "detect") {
+    if (S.amBusy) return; S.amBusy = true; $$("[data-amconn]").forEach(b => { b.disabled = true; });
+    amMsg("Đang dò: BG thử lần lượt vài địa chỉ chính thức của MISA (*.misa.vn), có thể mất tới 1–2 phút…");
+    let msg = "";
+    try {
+      const r = await AMX.autoDetect(); S.am.detect = { ok: !!r.ok, attempts: r.attempts || [] };
+      if (r.ok) { await amSecStatus(); msg = "✓ Đã tìm được cách kết nối: " + r.config.base + " · " + (HDR_LBL[r.config.header] || r.config.header) + (r.config.sendKey ? " · có gửi API Key" : "") + ". Đã ghi nhớ. Hãy bấm “Xem cấu trúc phản hồi SaleOrders” để chọn trường."; }
+      else msg = "✗ " + r.message;
+    } catch (e) { msg = "✗ Không dò được: " + vi(e.message); } finally { S.amBusy = false; }
+    amDraw(true); amMsg(msg);
+  } else if (act === "setcfg") {
+    const r = await AMX.setConfig({ base: ($("#am_base").value || "").trim(), header: $("#am_hdr").value, sendKey: $("#am_sendkey").checked });
+    if (!r.ok) { amMsg("✗ " + r.message); return; }
+    S.am.sec = r; amDraw(true); amMsg("Đã lưu cách kết nối. Bấm “Kiểm tra kết nối” để thử.");
   } else if (act === "probe") {
     amMsg("Đang đọc đơn mẫu…"); const r = await AMX.probe({ endpoint: "SaleOrders", orderBy: ($("#am_ob")?.value || "modified_date").trim() });
     if (!r.ok) { amMsg("✗ " + r.message); return; }

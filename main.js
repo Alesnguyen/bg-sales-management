@@ -86,6 +86,8 @@ if (!app.requestSingleInstanceLock()) {
   ipcMain.handle("amis:saveSecrets", amisWrap((o) => amis().saveSecrets({ apiKey: str(o && o.apiKey, 500), clientId: str(o && o.clientId, 500), clientSecret: str(o && o.clientSecret, 500) })));
   ipcMain.handle("amis:clearSecrets", amisWrap(() => amis().clearSecrets()));
   ipcMain.handle("amis:test", amisWrap(() => amis().test()));
+  ipcMain.handle("amis:autodetect", amisWrap(() => amis().autoDetect()));
+  ipcMain.handle("amis:setConfig", amisWrap((o) => amis().setConfig({ base: str(o && o.base, 300), header: str(o && o.header, 10), sendKey: !!(o && o.sendKey) })));
   ipcMain.handle("amis:probe", amisWrap((o) => amis().probe(str(o && o.endpoint, 30), str(o && o.orderBy, 60))));
   ipcMain.handle("amis:fetchOrders", amisWrap((o) => {
     const map = {}; for (const k of require("./amis-core").MAP_KEYS) map[k] = str(o && o.map && o.map[k], 120);

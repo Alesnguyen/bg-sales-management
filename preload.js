@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld("bgsm", {
     saveSecrets: (o) => ipcRenderer.invoke("amis:saveSecrets", o),
     clearSecrets: () => ipcRenderer.invoke("amis:clearSecrets"),
     test: () => ipcRenderer.invoke("amis:test"),
+    autoDetect: () => ipcRenderer.invoke("amis:autodetect"),
+    setConfig: (o) => ipcRenderer.invoke("amis:setConfig", o),
     probe: (o) => ipcRenderer.invoke("amis:probe", o),
     fetchOrders: (o) => ipcRenderer.invoke("amis:fetchOrders", o)
   },
