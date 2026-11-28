@@ -57,7 +57,7 @@ with sync_playwright() as p:
     cust=lambda name:next((c for c in dball("c") if c["name"]==name),None)
     # --- Nâng cấp CSDL ---
     ver=pg.evaluate("""async()=>{const db=await new Promise(r=>{const q=indexedDB.open('bgsm');q.onsuccess=()=>r(q.result)});const o={v:db.version,s:[...db.objectStoreNames]};db.close();return o}""")
-    ok(ver["v"]==3 and all(s in ver["s"] for s in ["amisOrders","amisLinks","amisPending","amisLogs","amisState"]),"IndexedDB nâng lên v3, có 5 kho AMIS: "+str(ver))
+    ok(ver["v"]==4 and all(s in ver["s"] for s in ["amisOrders","amisLinks","amisPending","amisLogs","amisState","sales"]),"IndexedDB v4, giữ nguyên 5 kho AMIS và thêm kho sales: "+str(ver))
     ok(cust("Kia Bắc Ninh") is not None and cust("Kia Bắc Ninh")["a26"]==100,"dữ liệu khách hàng bản cũ được giữ nguyên sau nâng cấp")
     # --- Trang AMIS, cấu hình ---
     ok(pg.is_visible('.nav button[data-page=amis]'),"menu AMIS CRM hiển thị")
@@ -163,7 +163,7 @@ with sync_playwright() as p:
     go("settings");
     with pg.expect_download() as d: pg.click("#bk-export")
     path=d.value.path();j=json.load(open(path,encoding="utf-8"))
-    ok(j["v"]==3 and len(j["amis"]["orders"])==7 and len(j["amis"]["links"])>=2,"tệp sao lưu có sổ đơn và liên kết AMIS")
+    ok(j["v"]==4 and len(j["amis"]["orders"])==7 and len(j["amis"]["links"])>=2,"tệp sao lưu có sổ đơn và liên kết AMIS")
     ok("KEY" not in json.dumps(j) and "secret" not in json.dumps(j).lower(),"tệp sao lưu không chứa khóa bí mật")
     pg.once("dialog",lambda d:d.accept());pg.click("#wipe");pg.wait_for_selector("#cfm-yes");pg.click("#cfm-yes");pg.wait_for_selector("#cfm-yes");pg.click("#cfm-yes");pg.wait_for_timeout(500)
     ok(len(dball("amisOrders"))==0 and len(dball("c"))==0,"xóa toàn bộ cũng xóa sổ đơn AMIS")

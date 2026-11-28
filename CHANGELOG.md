@@ -1,5 +1,24 @@
 # Lịch sử phiên bản
 
+## 0.19.0
+- **Nhập file “Tổng hợp bán hàng” hằng tháng** (khách hàng × người phụ trách × tháng, theo mảng). BG tự nhận ra file có các bảng tổng hợp (Thaco, TV 3s, Carpla, TST, MMV…), chỉ đọc các sheet đó, bỏ qua sheet chi tiết gốc, bảng tra cứu, sheet ẩn và các sheet bạn đã chọn bỏ qua (TỔNG DS NV, Thaco-Cấp thực tế, HD 3s, DL…). Cấu trúc chi tiết: xem `TONG-HOP-BAN-HANG.md`.
+  - Nhận cột theo **tên cột** (Khách hàng, Mã KH, PT cũ, PT mới, Tháng 1…12), nên sheet đổi vị trí cột vẫn đọc được. Tên khách trống thì dùng mã khách; ô lỗi `#N/A` coi là trống; dòng mẫu trống và dòng TỔNG bị bỏ qua.
+  - **Tôn trọng bộ lọc Excel**: dòng bị ẩn bởi bộ lọc (nhân viên ngoài nhóm, “Kinh doanh khác”) mặc định không nhập để khớp dòng TỔNG; có tùy chọn nhập cả dòng ẩn và hiện số dòng/số tiền bị ẩn.
+  - **Đối chiếu từng sheet** với các dòng TỔNG của file (✓ khớp / ⚠ lệch kèm tháng lệch), so sánh với lần nhập trước (mảng/tháng nào đổi số, kể cả chỉnh sửa tháng cũ), danh sách người phụ trách và 15 dòng lớn nhất để kiểm tra trước khi ghi.
+  - Mỗi lần nhập là số **lũy kế từ đầu năm** nên dữ liệu năm đó của các mảng đã chọn được **thay thế** (nhập lại hằng tháng không cộng trùng). Hoàn tác được; tệp sao lưu (v4) gồm cả doanh số bán hàng và bố cục Tổng quan.
+  - **Không đọc sheet quá lớn** (giới hạn 12 MB/sheet). File mẫu có một sheet 175 MB (hơn 1 triệu dòng ô trống); trước đây đọc cả workbook sẽ làm treo trình duyệt. Nay mở và phân tích file 21 MB trong khoảng 1 giây. Giới hạn này cũng áp dụng cho các luồng nhập Excel khác.
+  - CSDL IndexedDB nâng lên **phiên bản 4**, chỉ **thêm** kho `sales`; dữ liệu cũ giữ nguyên (đã kiểm thử nâng cấp từ v3).
+- **Tổng quan tùy chỉnh theo ý người dùng, kiểu Power BI.** Nút **Chỉnh sửa báo cáo**: thêm, xóa, kéo thả sắp xếp, đổi độ rộng (1/4 … toàn dòng), nhân đôi, cấu hình từng biểu đồ (có xem trước trực tiếp), hoặc **Khôi phục mặc định**. Bố cục lưu trong cài đặt và trong tệp sao lưu.
+  - **12 loại biểu đồ**: thẻ chỉ số, đồng hồ đo, cột, cột chồng, thanh ngang xếp hạng, đường, vùng, vòng, tròn, treemap, bảng/ma trận, bản đồ khu vực (63 tỉnh/thành, tô màu theo giá trị).
+  - **Nguồn dữ liệu**: “Doanh số bán hàng” (chiều: tháng/quý/năm, mảng, nhân viên PT mới/PT cũ, khách hàng, khu vực) và “Khách hàng & KPI” từ Excel cá nhân (khu vực, khách hàng, tình trạng; đại lượng doanh số, số khách, mục tiêu 2026, % hoàn thành).
+  - **Mẫu báo cáo** thêm nhiều biểu đồ cùng lúc: Điều hành doanh số bán hàng, Doanh số theo nhân viên, Doanh số theo mảng, Doanh số theo khu vực, Khách hàng & KPI. Sau khi nhập doanh số có nút “Thêm báo cáo doanh số vào Tổng quan”.
+  - **Bộ lọc báo cáo** (Năm, Mảng, Nhân viên, Khu vực) và **lọc chéo**: bấm vào cột, lát cắt, ô treemap, dòng bảng hay một tỉnh trên bản đồ để lọc các biểu đồ còn lại; có thẻ bỏ lọc.
+  - Các mục có sẵn của Tổng quan (KPI, bản đồ khách hàng, tiến độ khu vực, việc cần theo dõi, doanh số theo tháng, Top 5, theo quý, ghi chú) giữ nguyên và cũng ẩn/hiện/sắp xếp/đổi cỡ được; mặc định Tổng quan không thay đổi so với trước.
+  - Biểu đồ xếp hạng và treemap không gộp nhóm “Khác” để không lấn át các nhóm đứng đầu; biểu đồ vòng/tròn và bảng vẫn có “Khác” để tổng khớp.
+- **Khu vực khách hàng**: bổ sung từ điển địa danh (quận, đường phố, thị xã…) cho việc đoán khu vực từ tên khách (ví dụ “Mazda Giải Phóng”, “Kia Yên Lạc”, “Toyota Việt Trì”); quy tắc tên tỉnh vẫn ưu tiên hơn. Khách chưa đoán được gán tay ở **Gán khu vực** (Tổng quan), lưu trong cài đặt.
+- Kiểm thử: `node tests/sales-import.test.js`, `node tests/dash-core.test.js`, `python3 tools/smoke_test_sales.py [file.xlsx]` (đáp án đúng tính độc lập bằng Python, chạy được với file thật “Tổng hợp bán hàng BG-10_2026”).
+- Đây là thay đổi chỉ ở giao diện (`src/*`), có thể phát hành dạng cập nhật giao diện; không đổi `main.js`, `amis*.js`.
+
 ## 0.18.2
 - **Sửa lỗi “Phản hồi lấy token không có trường access token” khi kết nối MISA.** Nguyên nhân khả dĩ nhất: BG gọi địa chỉ lấy từ file đặc tả (`developer.misa.vn/apis/amiscrm/v1`), địa chỉ này trả về một trang web (HTTP 200) chứ không phải API. Nay địa chỉ mặc định là địa chỉ API ghi trong tài liệu chính thức của MISA CRM (`https://amisapp.misa.vn/crm/gc/api/public/api/v2`; lấy token bằng `POST …/Account` với `client_id` = AppID và `client_secret` = Mã bảo mật; gọi dữ liệu với `Authorization` và `Clientid` = AppID).
 - **Thông báo lỗi nói rõ MISA đã trả lời gì**: mã HTTP, loại nội dung, các khóa JSON hoặc vài chữ đầu của trang trả về (đã che khóa/token). Lỗi chuyển hướng (sai địa chỉ) được phân biệt với lỗi mất mạng.

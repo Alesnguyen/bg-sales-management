@@ -29,23 +29,21 @@
 <div class="card hero"><div><h2 id="greet"></h2><div class="muted" id="quote"></div></div><div class="toolbar" style="margin:0"><button class="btn" id="quote-next" aria-label="Câu khác">↻</button><select id="ov-region" aria-label="Lọc tổng quan theo khu vực"></select><div class="msel" id="ov-cus-wrap"><button type="button" class="msel-btn" id="ov-customer" aria-haspopup="true" aria-expanded="false" aria-controls="ov-cus-panel" aria-label="Lọc tổng quan theo khách hàng"><span class="msel-txt">Tất cả khách hàng</span></button><div class="msel-panel" id="ov-cus-panel" role="group" aria-label="Chọn các khách hàng cần xem" hidden><div class="msel-top"><input type="search" id="ovc-q" placeholder="Tìm khách hàng…" aria-label="Tìm khách hàng" autocomplete="off"><div class="msel-acts"><button type="button" class="msel-act" id="ovc-all">Chọn tất cả đang hiện</button><button type="button" class="msel-act" id="ovc-none">Bỏ chọn tất cả</button></div></div><div class="msel-list" id="ovc-list"></div><div class="msel-foot" id="ovc-count" aria-live="polite"></div></div></div></div></div>
 <div id="ov-cust"></div>
 <div id="guide"></div>
-<div class="grid grid-4" id="kpis"></div>
-<article class="card section-gap" id="mapcard" aria-labelledby="map-h"><div class="mapcard-head"><div class="mh-t"><span class="mh-pin" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></span><div><h3 id="map-h">Bản đồ khách hàng theo khu vực</h3><div class="muted small">Số lượng khách hàng và tỷ lệ doanh số theo từng khu vực. Rê chuột vào tỉnh để xem chi tiết, bấm để lọc Tổng quan.</div></div></div><div id="map-filter"></div></div>
+<div class="dash-bar" id="dash-bar"></div>
+<div class="dash-filters" id="dash-filters"></div>
+<div class="dash-grid" id="dash-grid">
+<div class="dw" data-w="kpis"><div class="grid grid-4" id="kpis"></div></div>
+<div class="dw" data-w="map"><article class="card" id="mapcard" aria-labelledby="map-h"><div class="mapcard-head"><div class="mh-t"><span class="mh-pin" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></span><div><h3 id="map-h">Bản đồ khách hàng theo khu vực</h3><div class="muted small">Số lượng khách hàng và tỷ lệ doanh số theo từng khu vực. Rê chuột vào tỉnh để xem chi tiết, bấm để lọc Tổng quan.</div></div></div><div id="map-filter"></div></div>
 <div class="mapgrid"><section class="mp mp-map" aria-label="Bản đồ khách hàng"><div class="mapbox" id="mapbox"></div><div class="mlegend" id="map-legend"></div></section>
-<section class="mp mp-side" aria-label="Thống kê theo khu vực"><div id="map-donut"></div><div id="map-list"></div></section></div></article>
-<div class="split section-gap">
-<article class="card"><div class="card-title-row"><div><h3>Tiến độ theo khu vực</h3><div class="muted small" style="margin-top:4px">Thực tế 2026 so với tổng mục tiêu 2026 của khách hàng trong khu vực</div></div><span class="tag yellow">Dữ liệu thật</span></div><div class="simple-bars" id="region-bars"></div></article>
-<article class="card"><div class="card-title-row"><h3>Việc cần theo dõi</h3><button class="btn" data-page="calendar">Xem lịch</button></div><div class="activity" id="follow"></div></article>
+<section class="mp mp-side" aria-label="Thống kê theo khu vực"><div id="map-donut"></div><div id="map-list"></div></section></div></article></div>
+<div class="dw" data-w="region"><article class="card"><div class="card-title-row"><div><h3>Tiến độ theo khu vực</h3><div class="muted small" style="margin-top:4px">Thực tế 2026 so với tổng mục tiêu 2026 của khách hàng trong khu vực</div></div><span class="tag yellow">Dữ liệu thật</span></div><div class="simple-bars" id="region-bars"></div></article></div>
+<div class="dw" data-w="follow"><article class="card"><div class="card-title-row"><h3>Việc cần theo dõi</h3><button class="btn" data-page="calendar">Xem lịch</button></div><div class="activity" id="follow"></div></article></div>
+<div class="dw" data-w="trend"><article class="card"><div class="card-title-row"><div><h3>Doanh số theo tháng</h3><div class="muted small" style="margin-top:4px">Tổng doanh số thực tế mỗi tháng, 2025 so với 2026</div></div><span class="tag" id="trend-tag"></span></div><div id="trend"></div><div class="grid" id="insights" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px"></div></article></div>
+<div class="dw" data-w="top5"><article class="card"><div class="card-title-row"><h3>Top 5 khách hàng 2026</h3></div><div class="simple-bars" id="top5"></div></article></div>
+<div class="dw" data-w="quarter"><article class="card"><div class="card-title-row"><div><h3>Doanh số theo quý</h3><div class="muted small" style="margin-top:4px">2025, 2026 và KPI năm 2026</div></div></div><div id="qchart"></div></article></div>
+<div class="dw" data-w="qtable"><article class="card"><div class="card-title-row"><h3>Chi tiết theo quý</h3><button type="button" class="btn sm" id="kpi-edit-q" title="Chỉnh KPI cả năm và KPI từng quý">✎ Chỉnh KPI quý</button></div><div class="table-wrap"><table class="stbl" id="qtable" aria-label="Doanh số theo quý"></table></div></article></div>
+<div class="dw" data-w="note"><div class="notice" id="ov-note"></div></div>
 </div>
-<div class="split section-gap">
-<article class="card"><div class="card-title-row"><div><h3>Doanh số theo tháng</h3><div class="muted small" style="margin-top:4px">Tổng doanh số thực tế mỗi tháng, 2025 so với 2026</div></div><span class="tag" id="trend-tag"></span></div><div id="trend"></div><div class="grid" id="insights" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px"></div></article>
-<article class="card"><div class="card-title-row"><h3>Top 5 khách hàng 2026</h3></div><div class="simple-bars" id="top5"></div></article>
-</div>
-<div class="split section-gap">
-<article class="card"><div class="card-title-row"><div><h3>Doanh số theo quý</h3><div class="muted small" style="margin-top:4px">2025, 2026 và KPI năm 2026</div></div></div><div id="qchart"></div></article>
-<article class="card"><div class="card-title-row"><h3>Chi tiết theo quý</h3><button type="button" class="btn sm" id="kpi-edit-q" title="Chỉnh KPI cả năm và KPI từng quý">✎ Chỉnh KPI quý</button></div><div class="table-wrap"><table class="stbl" id="qtable" aria-label="Doanh số theo quý"></table></div></article>
-</div>
-<div class="notice section-gap" id="ov-note"></div>
 </section>
 
 <section class="view" data-view="customers" aria-labelledby="page-title">
@@ -77,6 +75,7 @@
 <div class="card"><div class="card-title-row"><div><h2>Nhập và quản lý dữ liệu</h2><div class="muted small">Đọc file Excel ngay trên máy này, xem trước rồi mới ghi. File đúng mẫu gốc (sheet “DOANH SỐ KH 2026”) được đọc trực tiếp; file của người khác (bố cục khác) được BG tự phân tích và chuyển đổi về mẫu gốc. Không xóa khách hàng nào.</div></div><span class="tag" id="imp-tag">Sẵn sàng</span></div>
 <div class="import-steps" id="steps"></div>
 <div class="upload-zone"><div class="upload-icon" aria-hidden="true">⇧</div><h3 style="margin-top:8px">Chọn tệp Excel (.xlsx)</h3><p class="small">Dữ liệu được xử lý tại máy, không gửi đi đâu.</p><input id="excel-file" type="file" accept=".xlsx" hidden><button class="btn primary" id="pick-file" type="button">Chọn tệp Excel…</button><div id="file-note" class="file-note" aria-live="polite">Chưa chọn tệp.</div></div>
+<div id="sales-info"></div>
 <div id="imp-body" class="section-gap"></div></div>
 </section>
 
