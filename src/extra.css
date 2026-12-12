@@ -432,3 +432,7 @@ body.dash-edit .dw-tools+.card,body.dash-edit .dw-tools+.notice,body.dash-edit .
 @media(max-width:820px){.dcfg{grid-template-columns:1fr}}
 
 .gal-src{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap}.gal-src label{display:inline-flex;align-items:center;gap:8px}.gal-src input[type=radio]{width:18px;height:18px;min-height:0;padding:0;margin:0;flex:none}
+
+/* ===== v0.20.0: lưu trữ / thùng rác ===== */
+.selbar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:10px 0;padding:10px 14px;border:1px solid var(--accent);border-radius:var(--radius-lg,12px);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}.selbar[hidden]{display:none}.selbar-hint{max-width:46ch}
+.btn-danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 55%,var(--border))}.btn-danger:hover:not(:disabled){background:color-mix(in srgb,var(--danger) 14%,var(--surface))}

@@ -100,6 +100,7 @@ async function amDo(fn, okMsg) {
 }
 async function amApprove(id) {
   const p = S.am.pending.find(x => x.id === id); if (!p) return;
+  if (S.trash.some(t => t.id === key(p.name))) { notify("Khách hàng “" + p.name + "” đang nằm trong thùng rác. Hãy khôi phục khách ở mục Thùng rác, hoặc chọn “Ghép với khách có sẵn”."); return; }
   const v = AMC.pendingView(amSnap()).find(x => x.id === id) || { valid: 0, sum: 0 };
   if (!await askConfirm(`Thêm “${p.name}” (mã AMIS ${p.code || "chưa có"}) vào danh sách khách hàng BG? Chỉ lưu tên công ty và mã AMIS. Sẽ cộng ${v.valid} đơn hợp lệ, tổng ${amMoney(v.sum)} VND trước thuế.`, { ok: "Đồng ý thêm", title: "Thêm khách hàng từ AMIS" })) return;
   await amDo(() => AMC.approveNew(amSnap(), id, amCfg(), Date.now()), "Đã thêm khách hàng và cộng doanh số");
